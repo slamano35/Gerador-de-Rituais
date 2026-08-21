@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matriz Ritualística Multicírculo</title>
+  <style>
+    :root {
+      --circle-color: #DC143C;
+      --sigil-color: #DC143C;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #0c0c12;
+      color: #e0e0e0;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 15px;
+      user-select: none;
+    }
+
+    h1 {
+      color: var(--circle-color);
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .viewport {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      height: 680px;
+      background: #08080e;
+      border: 1px solid #1f1f2e;
+      border-radius: 12px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+
+    .matrix-scaler {
+      position: absolute;
+      width: 1000px;
+      height: 680px;
+      top: 50%;
+      left: 50%;
+      margin-top: -340px;
+      margin-left: -500px;
+      transform-origin: center center;
+      transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .matrix-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bridges-layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .ritual-circle {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: 2px solid var(--circle-color);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+      cursor: pointer;
+      margin-left: -75px;
+      margin-top: -75px;
+      transition: border-color 0.2s, box-shadow 0.2s, top 0.4s ease, left 0.4s ease;
+    }
+
+    .ritual-circle.active-circle {
+      border-width: 3px;
+      border-color: #ffffff;
+      box-shadow: 0 0 18px var(--circle-color), 0 0 5px #fff;
+    }
+
+    .sigil-wrapper {
+      position: absolute;
+      width: 22px; /* Reduzido o tamanho da caixa do elemento */
+      height: 22px;
+      top: 50%;
+      left: 50%;
+      margin-top: -11px;
+      margin-left: -11px;
+      cursor: pointer;
+    }
+
+    .sigil-wrapper.selected {
+      outline: 1.5px dashed #ffffff;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    .sigil-scaler {
+      width: 100%;
+      height: 100%;
+      transform-origin: top center;
+    }
+
+    .sigil-flipper {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+
+    .sigil-element {
+      width: 100%;
+      height: 100%;
+      background-color: var(--sigil-color);
+      -webkit-mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+    }
+
+    .panel {
+      background: #161622;
+      border: 1px solid #2a2a3a;
+      border-radius: 8px;
+      padding: 12px;
+      width: 100%;
+      max-width: 1000px;
+      margin-bottom: 10px;
+    }
+
+    .panel h2 {
+      font-size: 0.85rem;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #aaa;
+      text-transform: uppercase;
+    }
+
+    .circle-manager-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .circle-tab-btn {
+      background: #0f0f18;
+      color: #888;
+      border: 1px solid #28283a;
+      padding: 6px 12px;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .circle-tab-btn.active {
+      background: var(--circle-color);
+      color: #000;
+      font-weight: bold;
+      border-color: var(--circle-color);
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: #0f0f18;
+      color: #666680;
+      border: 1px solid #222232;
+      border-radius: 6px;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--circle-color);
+      color: #000;
+      font-weight: bold;
+      border-color: var(--circle-color);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    label { font-size: 0.8rem; flex: 1; }
+
+    input[type="color"] {
+      border: none;
+      width: 35px;
+      height: 35px;
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .preset-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      padding-top: 6px;
+      min-height: 70px;
+    }
+
+    .preset-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      background: #222230;
+      border: 1px solid #444;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-btn img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: invert(1);
+    }
+
+    .remove-preset-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #c0392b;
+      color: #fff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      line-height: 18px;
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 4px rgba(0,0,0,0.6);
+      border: 1px solid #fff;
+    }
+
+    .btn {
+      background: #333345;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+
+    .btn:active { background: #444458; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-danger { background: #601515; border-color: #802020; }
+    .btn-success { background: #1e5a29; border-color: #2e8b3d; }
+    .btn-add { background: #1f3a52; border-color: #2a5a82; color: #7cc3ff; }
+    .btn-action { background: #2b2b3d; border-color: #4a4a68; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-instruction {
+      color: #ffd700;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .modal-content-img {
+      max-width: 90%;
+      max-height: 75vh;
+      border: 2px solid var(--circle-color);
+      border-radius: 8px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.9);
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    .modal-close-btn {
+      margin-top: 15px;
+      background: #601515;
+      color: #fff;
+      border: 1px solid #802020;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Gerador de Rituais</h1>
+
+  <div class="viewport" id="viewport" onclick="deselecionarElemento(event)">
+    <div class="matrix-scaler" id="matrixScaler">
+      <svg class="bridges-layer" id="bridgesSVG"></svg>
+      <div class="matrix-container" id="matrixContainer"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Estrutura de Círculos</h2>
+    <div class="circle-manager-bar" id="circleManagerBar"></div>
+    <div class="row">
+      <button class="btn btn-add" onclick="adicionarNovoCirculo()">+ Adicionar Círculo</button>
+      <button class="btn btn-danger" id="btnRemoveCircle" onclick="removerCirculoAtivo()">Remover Círculo Ativo</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Cores do Ritual</h2>
+    <div class="row">
+      <label for="circleColorPicker">Cor dos Círculos:</label>
+      <input type="color" id="circleColorPicker" value="#d4af37">
+    </div>
+    <div class="row">
+      <label for="sigilColorPicker">Cor dos Sigilos:</label>
+      <input type="color" id="sigilColorPicker" value="#d4af37">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>SIGILOS RITUALÍSTICOS (PNG 500x500)</h2>
+    <div class="category-tabs">
+      <button class="tab-btn active" id="tab-sigilos" onclick="switchCategory('sigilos')">Sigilos</button>
+      <button class="tab-btn" id="tab-bases" onclick="switchCategory('bases')">Bases</button>
+      <button class="tab-btn" id="tab-rituais" onclick="switchCategory('rituais')">Rituais</button>
+    </div>
+
+    <div class="preset-list" id="presetList"></div>
+
+    <hr style="border-color: #2a2a3a; margin: 10px 0;">
+    <label for="uploadSigil" id="uploadLabel">Enviar Elemento Personalizado para a Aba "Sigilos" (PNG):</label>
+    <input type="file" id="uploadSigil" accept="image/png" style="margin-top: 5px; width: 100%; font-size: 0.8rem;">
+    <div class="row" style="margin-top: 8px;">
+      <button class="btn" id="btnCenterToggle" onclick="toggleCentral()">Colocar no Centro</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Ajustes Individuais e Globais do Círculo Ativo</h2>
+    
+    <strong style="font-size: 0.8rem; color: #8cc2ff; display: block; margin-bottom: 6px;">Sigilo Selecionado:</strong>
+    <div class="row">
+      <label>Esticar Altura (Individual):</label>
+      <input type="range" id="scaleYSlider" min="0.5" max="3.0" step="0.1" value="1">
+    </div>
+    <div class="row">
+      <label>Rotação (Individual):</label>
+      <button class="btn" id="btnRotLeft">⟲ Gira Esquerda</button>
+      <button class="btn" id="btnRotRight">⟳ Gira Direita</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnFlipH" onclick="inverterHorizontal()">Inverter Horiz. (↔)</button>
+      <button class="btn" id="btnFlipV" onclick="inverterVertical()">Inverter Vert. (↕)</button>
+      <button class="btn btn-danger" id="btnRemverSigilo" onclick="removerSigilo()">Remover Este Sigilo</button>
+    </div>
+
+    <hr style="border-color: #2a2a3a; margin: 12px 0;">
+
+    <strong style="font-size: 0.8rem; color: #ffd700; display: block; margin-bottom: 6px;">Todos os Sigilos do Círculo Ativo:</strong>
+    <div class="row">
+      <label>Esticar Todos (Círculo Ativo):</label>
+      <input type="range" id="scaleAllSlider" min="0.5" max="3.0" step="0.1" value="1" oninput="esticarTodosDoCirculo(this.value)">
+    </div>
+    <div class="row">
+      <label>Girar Todos (Círculo Ativo):</label>
+      <button class="btn btn-action" onclick="girarTodosDoCirculo(-15)">⟲ Girar Todos (-15°)</button>
+      <button class="btn btn-action" onclick="girarTodosDoCirculo(15)">⟳ Girar Todos (+15°)</button>
+    </div>
+
+    <div class="row" style="margin-top: 12px;">
+      <button class="btn btn-danger" onclick="limparCirculoAtivo()">Limpar Círculo Ativo</button>
+    </div>
+
+    <div class="row" style="margin-top: 10px;">
+      <button class="btn btn-success" onclick="baixarMatrizPNG()">💾 Gerar Imagem para Salvar (PNG)</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="downloadModal">
+    <div class="modal-instruction">Pressione e segure (ou clique com botão direito) na imagem abaixo para salvá-la em sua galeria:</div>
+    <img id="downloadModalImg" class="modal-content-img" alt="Matriz Ritualística">
+    <button class="modal-close-btn" onclick="fecharModalDownload()">Fechar</button>
+  </div>
+
+  <script>
+    const presetsData = {
+      sigilos: [
+        { name: "Direção", url: "https://i.imgur.com/W2cKYOu.png" },
+        { name: "Empurrar", url: "https://i.imgur.com/CoOaeE7.png" },
+        { name: "Destruir", url: "https://i.imgur.com/Nd0ceku.png" },
+        { name: "Área", url: "https://i.imgur.com/NDemnQO.png" },
+        { name: "Juntar", url: "https://i.imgur.com/TILpGrB.png" },
+        { name: "Fortificar", url: "https://i.imgur.com/rUwhi4N.png" },
+        { name: "Unir", url: "https://i.imgur.com/weHcOpu.png" },
+        { name: "Tempo", url: "https://i.imgur.com/s6xtHU9.png" },
+        { name: "Aumentar", url: "https://i.imgur.com/RR3EpsD.png" },
+        { name: "Sustentar", url: "https://i.imgur.com/OLJg0Y3.png" },
+        { name: "Duradoura", url: "https://i.imgur.com/plHVMby.png" },
+        { name: "Dividir", url: "https://i.imgur.com/deicBjd.png" },
+        { name: "Criar", url: "https://i.imgur.com/9jWGVJx.png" },
+        { name: "Controle", url: "https://i.imgur.com/nGV7IN0.png" },
+        { name: "Ilusão", url: "https://i.imgur.com/GUvn7ay.png" },
+        { name: "Alvo", url: "https://i.imgur.com/65rSgNN.png" },
+        { name: "Movimento", url: "https://i.imgur.com/KLYAW7m.png" },
+        { name: "Transformar", url: "https://i.imgur.com/jeCmbvi.png" }
+      ],
+      bases: [
+        { name: "Terra", url: "https://i.imgur.com/iqOKPse.png" },
+        { name: "Água", url: "https://i.imgur.com/ZRwK8Gu.png" },
+        { name: "Fogo", url: "https://i.imgur.com/xAdY5tY.png" },
+        { name: "Ar", url: "https://i.imgur.com/YfMmUQs.png" },
+        { name: "Gelo", url: "https://i.imgur.com/ekVuMqp.png" },
+        { name: "Corpo", url: "https://i.imgur.com/MvOuRlc.png" },
+        { name: "Sentido", url: "https://i.imgur.com/ShnJ5Le.png" },
+        { name: "Mente", url: "https://i.imgur.com/60ZgAIn.png" },
+        { name: "Raio", url: "https://i.imgur.com/iS8mD6R.png" },
+        { name: "Luz", url: "https://i.imgur.com/mNfHAW9.png" }
+      ],
+      rituais: [
+        { name: "Gatilho", url: "https://i.imgur.com/sYR9Kp1.png" },
+        { name: "Fonte", url: "https://i.imgur.com/2ZqIml4.png" },
+        { name: "Componente", url: "https://i.imgur.com/kPPB6OK.png" },
+        { name: "Separação", url: "https://i.imgur.com/ZxuBJrs.png" }
+      ]
+    };
+
+    var circles = [{ id: 1, sigilos: [], selectedIndex: -1 }];
+    var activeCircleIndex = 0;
+    var currentCategory = 'sigilos';
+    var addAsCenterNext = false;
+    var rotationTimer = null;
+
+    var CIRCLE_RADIUS = 75;
+    var INNER_SIGIL_RADIUS = 54;
+
+    function getCustomPresets(category) {
+      try {
+        return JSON.parse(localStorage.getItem('custom_presets_' + category)) || [];
+      } catch(e) {
+        return [];
+      }
+    }
+
+    function saveCustomPreset(category, dataUrl) {
+      const list = getCustomPresets(category);
+      list.push({ url: dataUrl, isCustom: true });
+      localStorage.setItem('custom_presets_' + category, JSON.stringify(list));
+      renderPresets();
+    }
+
+    function removeCustomPreset(category, index) {
+      const list = getCustomPresets(category);
+      list.splice(index, 1);
+      localStorage.setItem('custom_presets_' + category, JSON.stringify(list));
+      renderPresets();
+    }
+
+    function init() {
+      renderPresets();
+      renderAll();
+    }
+
+    function renderPresets() {
+      const presetListEl = document.getElementById('presetList');
+      presetListEl.innerHTML = '';
+      
+      const defaultItems = presetsData[currentCategory] || [];
+      const customItems = getCustomPresets(currentCategory);
+      
+      defaultItems.forEach(function(item) {
+        const btn = document.createElement('div');
+        btn.className = 'preset-btn';
+        btn.innerHTML = '<img src="' + item.url + '">';
+        btn.onclick = function() {
+          adicionarOuSubstituirElemento(item.url, currentCategory);
+        };
+        presetListEl.appendChild(btn);
+      });
+
+      customItems.forEach(function(item, idx) {
+        const btn = document.createElement('div');
+        btn.className = 'preset-btn';
+        btn.innerHTML = '<img src="' + item.url + '">';
+        
+        const delBtn = document.createElement('div');
+        delBtn.className = 'remove-preset-btn';
+        delBtn.innerText = '×';
+        delBtn.title = 'Remover este elemento';
+        delBtn.onclick = function(e) {
+          e.stopPropagation();
+          removeCustomPreset(currentCategory, idx);
+        };
+        btn.appendChild(delBtn);
+
+        btn.onclick = function() {
+          adicionarOuSubstituirElemento(item.url, currentCategory);
+        };
+        presetListEl.appendChild(btn);
+      });
+    }
+
+    function switchCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+      document.getElementById('tab-' + cat).classList.add('active');
+      
+      const catNames = { sigilos: 'Sigilos', bases: 'Bases', rituais: 'Rituais' };
+      document.getElementById('uploadLabel').innerText = 'Enviar Elemento Personalizado para a Aba "' + (catNames[cat] || cat) + '" (PNG):';
+
+      renderPresets();
+    }
+
+    function getZoomAndOrbit(N) {
+      if (N === 1) return { orbit: 0, scale: 2.1 };
+      if (N === 2) return { orbit: CIRCLE_RADIUS, scale: 1.6 };
+
+      const orbit = CIRCLE_RADIUS / Math.sin(Math.PI / N);
+      const maxRadius = orbit + CIRCLE_RADIUS;
+      const scale = Math.min(2.0, 280 / maxRadius);
+
+      return { orbit: orbit, scale: scale };
+    }
+
+    function getCirclePositions() {
+      const cx = 500;
+      const cy = 340;
+      const N = circles.length;
+      const config = getZoomAndOrbit(N);
+      const orbit = config.orbit;
+      const positions = [];
+
+      if (N === 1) {
+        positions.push({ x: cx, y: cy });
+      } else if (N === 2) {
+        positions.push({ x: cx - CIRCLE_RADIUS, y: cy });
+        positions.push({ x: cx + CIRCLE_RADIUS, y: cy });
+      } else {
+        for (let i = 0; i < N; i++) {
+          const angle = (i * 2 * Math.PI / N) - (Math.PI / 2);
+          positions.push({
+            x: cx + orbit * Math.cos(angle),
+            y: cy + orbit * Math.sin(angle)
+          });
+        }
+      }
+      return positions;
+    }
+
+    function renderAll() {
+      renderCircleManager();
+      
+      const N = circles.length;
+      const config = getZoomAndOrbit(N);
+      document.getElementById('matrixScaler').style.transform = 'scale(' + config.scale + ')';
+
+      const positions = getCirclePositions();
+      renderBridges(positions);
+      renderCirclesDOM(positions);
+      atualizarControlesGUI();
+    }
+
+    function renderCircleManager() {
+      const managerBar = document.getElementById('circleManagerBar');
+      managerBar.innerHTML = '';
+
+      circles.forEach(function(c, idx) {
+        const btn = document.createElement('button');
+        btn.className = 'circle-tab-btn ' + (idx === activeCircleIndex ? 'active' : '');
+        btn.innerText = 'Círculo ' + (idx + 1);
+        btn.onclick = function() {
+          activeCircleIndex = idx;
+          renderAll();
+        };
+        managerBar.appendChild(btn);
+      });
+
+      document.getElementById('btnRemoveCircle').disabled = (circles.length <= 1);
+    }
+
+    function renderBridges(positions) {
+      document.getElementById('bridgesSVG').innerHTML = '';
+    }
+
+    function renderCirclesDOM(positions) {
+      const container = document.getElementById('matrixContainer');
+      container.innerHTML = '';
+
+      circles.forEach(function(c, circleIdx) {
+        const pos = positions[circleIdx];
+        const circleDiv = document.createElement('div');
+        circleDiv.className = 'ritual-circle ' + (circleIdx === activeCircleIndex ? 'active-circle' : '');
+        circleDiv.style.left = pos.x + 'px';
+        circleDiv.style.top = pos.y + 'px';
+
+        circleDiv.onclick = function(e) {
+          e.stopPropagation();
+          activeCircleIndex = circleIdx;
+          renderAll();
+        };
+
+        const ringSigils = c.sigilos.filter(function(s) { return !s.isCenter; });
+        const totalRing = ringSigils.length;
+        let ringCounter = 0;
+
+        c.sigilos.forEach(function(sigil, sigilIdx) {
+          const wrapper = document.createElement('div');
+          const isSel = (circleIdx === activeCircleIndex && sigilIdx === c.selectedIndex);
+          wrapper.className = 'sigil-wrapper ' + (isSel ? 'selected' : '');
+
+          let posX = 0;
+          let posY = 0;
+          let baseAngleDeg = 0;
+
+          if (sigil.isCenter) {
+            posX = 0; posY = 0; baseAngleDeg = 0;
+          } else {
+            const angleRad = (ringCounter / totalRing) * (2 * Math.PI) - (Math.PI / 2);
+            posX = Math.round(INNER_SIGIL_RADIUS * Math.cos(angleRad));
+            posY = Math.round(INNER_SIGIL_RADIUS * Math.sin(angleRad));
+            baseAngleDeg = (angleRad * (180 / Math.PI)) + 90;
+            ringCounter++;
+          }
+
+          const totalRotation = sigil.isCenter ? 0 : (baseAngleDeg + sigil.rotation);
+          wrapper.style.transform = 'translate(' + posX + 'px, ' + posY + 'px) rotate(' + totalRotation + 'deg)';
+
+          wrapper.onclick = function(e) {
+            e.stopPropagation();
+            activeCircleIndex = circleIdx;
+            c.selectedIndex = sigilIdx;
+            renderAll();
+          };
+
+          const scaler = document.createElement('div');
+          scaler.className = 'sigil-scaler';
+          scaler.style.transform = 'scaleY(' + sigil.scaleY + ')';
+
+          const flipper = document.createElement('div');
+          flipper.className = 'sigil-flipper';
+          flipper.style.transform = 'scale(' + sigil.flipX + ', ' + sigil.flipY + ')';
+
+          const elem = document.createElement('div');
+          elem.className = 'sigil-element';
+          elem.style.webkitMaskImage = 'url("' + sigil.url + '")';
+          elem.style.maskImage = 'url("' + sigil.url + '")';
+
+          flipper.appendChild(elem);
+          scaler.appendChild(flipper);
+          wrapper.appendChild(scaler);
+          circleDiv.appendChild(wrapper);
+        });
+
+        container.appendChild(circleDiv);
+      });
+    }
+
+    function deselecionarElemento(e) {
+      if (e.target.id === 'viewport' || e.target.id === 'matrixContainer') {
+        const cur = circles[activeCircleIndex];
+        if (cur) {
+          cur.selectedIndex = -1;
+          renderAll();
+        }
+      }
+    }
+
+    function adicionarNovoCirculo() {
+      circles.push({
+        id: Date.now(),
+        sigilos: [],
+        selectedIndex: -1
+      });
+      activeCircleIndex = circles.length - 1;
+      renderAll();
+    }
+
+    function removerCirculoAtivo() {
+      if (circles.length > 1) {
+        circles.splice(activeCircleIndex, 1);
+        activeCircleIndex = Math.max(0, activeCircleIndex - 1);
+        renderAll();
+      }
+    }
+
+    function limparCirculoAtivo() {
+      circles[activeCircleIndex].sigilos = [];
+      circles[activeCircleIndex].selectedIndex = -1;
+      renderAll();
+    }
+
+    function toggleCentral() {
+      addAsCenterNext = !addAsCenterNext;
+      const btn = document.getElementById('btnCenterToggle');
+      btn.style.background = addAsCenterNext ? '#d4af37' : '#333345';
+      btn.style.color = addAsCenterNext ? '#000' : '#fff';
+    }
+
+    function adicionarOuSubstituirElemento(url, category) {
+      if (!category) category = 'sigilos';
+      const currentCircle = circles[activeCircleIndex];
+      const isBase = (category === 'bases');
+
+      // SE JÁ HOUVER UM ELEMENTO SELECIONADO -> SUBSTITUI A APARÊNCIA
+      if (currentCircle.selectedIndex >= 0 && !isBase) {
+        currentCircle.sigilos[currentCircle.selectedIndex].url = url;
+        renderAll();
+        return;
+      }
+
+      // CASO NENHUM ESTEJA SELECIONADO -> ADICIONA NORMALMENTE
+      if (isBase) {
+        const existingBaseIdx = currentCircle.sigilos.findIndex(function(s) { return s.isBase; });
+        if (existingBaseIdx !== -1) {
+          currentCircle.sigilos.splice(existingBaseIdx, 1);
+        }
+
+        currentCircle.sigilos.push({
+          url: url, scaleY: 1, rotation: 0, flipX: 1, flipY: 1, isCenter: true, isBase: true
+        });
+      } else {
+        if (addAsCenterNext) {
+          const idxCentral = currentCircle.sigilos.findIndex(function(s) { return s.isCenter && !s.isBase; });
+          if (idxCentral !== -1) {
+            currentCircle.sigilos.splice(idxCentral, 1);
+          }
+        }
+
+        currentCircle.sigilos.push({
+          url: url, scaleY: 1, rotation: 0, flipX: 1, flipY: 1, isCenter: addAsCenterNext, isBase: false
+        });
+
+        if (addAsCenterNext) toggleCentral();
+      }
+
+      currentCircle.selectedIndex = currentCircle.sigilos.length - 1;
+      renderAll();
+    }
+
+    document.getElementById('uploadSigil').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const dataUrl = evt.target.result;
+          saveCustomPreset(currentCategory, dataUrl);
+          adicionarOuSubstituirElemento(dataUrl, currentCategory);
+          e.target.value = '';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('scaleYSlider').addEventListener('input', function(e) {
+      const cur = circles[activeCircleIndex];
+      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
+        cur.sigilos[cur.selectedIndex].scaleY = parseFloat(e.target.value);
+        renderAll();
+      }
+    });
+
+    function esticarTodosDoCirculo(val) {
+      const cur = circles[activeCircleIndex];
+      if (cur) {
+        cur.sigilos.forEach(function(s) {
+          if (!s.isBase) s.scaleY = parseFloat(val);
+        });
+        renderAll();
+      }
+    }
+
+    function girarTodosDoCirculo(delta) {
+      const cur = circles[activeCircleIndex];
+      if (cur) {
+        cur.sigilos.forEach(function(s) {
+          if (!s.isCenter) {
+            s.rotation = (s.rotation + delta) % 360;
+          }
+        });
+        renderAll();
+      }
+    }
+
+    function alterarRotacao(delta) {
+      const cur = circles[activeCircleIndex];
+      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isCenter) {
+        cur.sigilos[cur.selectedIndex].rotation = (cur.sigilos[cur.selectedIndex].rotation + delta) % 360;
+        renderAll();
+      }
+    }
+
+    function vincularBotaoRotacao(btnId, delta) {
+      const btn = document.getElementById(btnId);
+      function start() {
+        alterarRotacao(delta);
+        rotationTimer = setInterval(function() { alterarRotacao(delta); }, 60);
+      }
+      function stop() {
+        if (rotationTimer) clearInterval(rotationTimer);
+      }
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', stop);
+      btn.addEventListener('mouseleave', stop);
+      btn.addEventListener('touchstart', function(e) { e.preventDefault(); start(); });
+      btn.addEventListener('touchend', stop);
+    }
+
+    vincularBotaoRotacao('btnRotLeft', -5);
+    vincularBotaoRotacao('btnRotRight', 5);
+
+    function inverterHorizontal() {
+      const cur = circles[activeCircleIndex];
+      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
+        cur.sigilos[cur.selectedIndex].flipX *= -1;
+        renderAll();
+      }
+    }
+
+    function inverterVertical() {
+      const cur = circles[activeCircleIndex];
+      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
+        cur.sigilos[cur.selectedIndex].flipY *= -1;
+        renderAll();
+      }
+    }
+
+    function removerSigilo() {
+      const cur = circles[activeCircleIndex];
+      if (cur && cur.selectedIndex >= 0) {
+        cur.sigilos.splice(cur.selectedIndex, 1);
+        cur.selectedIndex = cur.sigilos.length - 1;
+        renderAll();
+      }
+    }
+
+    function atualizarControlesGUI() {
+      const cur = circles[activeCircleIndex];
+      const selected = (cur && cur.selectedIndex >= 0) ? cur.sigilos[cur.selectedIndex] : null;
+      const isBase = selected ? selected.isBase : false;
+
+      document.getElementById('scaleYSlider').disabled = !selected || isBase;
+      document.getElementById('btnRotLeft').disabled = !selected || isBase;
+      document.getElementById('btnRotRight').disabled = !selected || isBase;
+      document.getElementById('btnFlipH').disabled = !selected || isBase;
+      document.getElementById('btnFlipV').disabled = !selected || isBase;
+      document.getElementById('btnRemverSigilo').disabled = !selected;
+
+      if (selected) {
+        document.getElementById('scaleYSlider').value = selected.scaleY;
+      }
+    }
+
+    document.getElementById('circleColorPicker').addEventListener('input', function(e) {
+      document.documentElement.style.setProperty('--circle-color', e.target.value);
+      renderAll();
+    });
+
+    document.getElementById('sigilColorPicker').addEventListener('input', function(e) {
+      document.documentElement.style.setProperty('--sigil-color', e.target.value);
+      renderAll();
+    });
+
+    function baixarMatrizPNG() {
+      const positions = getCirclePositions();
+      
+      const S = 3.0; 
+      const rCircle = CIRCLE_RADIUS * S;
+      const rInnerSigil = INNER_SIGIL_RADIUS * S;
+      const sigilBaseSize = 22 * S; // Reduzido o tamanho base no gerador de imagem final
+      const padding = 50;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      positions.forEach(function(p) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+
+      const width = Math.ceil((maxX - minX) * S + 2 * rCircle + 2 * padding);
+      const height = Math.ceil((maxY - minY) * S + 2 * rCircle + 2 * padding);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const circleColor = getComputedStyle(document.documentElement).getPropertyValue('--circle-color').trim();
+      const sigilColor = getComputedStyle(document.documentElement).getPropertyValue('--sigil-color').trim();
+
+      const posMap = positions.map(function(p) {
+        return {
+          x: (p.x - minX) * S + rCircle + padding,
+          y: (p.y - minY) * S + rCircle + padding
+        };
+      });
+
+      posMap.forEach(function(p) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rCircle, 0, Math.PI * 2);
+        ctx.strokeStyle = circleColor;
+        ctx.lineWidth = 3 * S;
+        ctx.stroke();
+      });
+
+      const sigilTasks = [];
+
+      circles.forEach(function(c, circleIdx) {
+        const cPos = posMap[circleIdx];
+        const ringSigils = c.sigilos.filter(function(s) { return !s.isCenter; });
+        const totalRing = ringSigils.length;
+        let ringCounter = 0;
+
+        c.sigilos.forEach(function(sigil) {
+          let posX = cPos.x;
+          let posY = cPos.y;
+          let baseAngleRad = 0;
+
+          if (!sigil.isCenter) {
+            baseAngleRad = (ringCounter / totalRing) * (2 * Math.PI) - (Math.PI / 2);
+            posX = cPos.x + Math.round(rInnerSigil * Math.cos(baseAngleRad));
+            posY = cPos.y + Math.round(rInnerSigil * Math.sin(baseAngleRad));
+            ringCounter++;
+          }
+
+          sigilTasks.push({
+            sigil: sigil,
+            posX: posX,
+            posY: posY,
+            baseAngleRad: baseAngleRad
+          });
+        });
+      });
+
+      if (sigilTasks.length === 0) {
+        exibirModalCanvas(canvas);
+        return;
+      }
+
+      let loadedCount = 0;
+
+      sigilTasks.forEach(function(task) {
+        const img = new Image();
+        img.crossOrigin = "Anonymous"; // CORREÇÃO DE CORS: Permite exportar a imagem do Canvas usando Imgur
+        img.src = task.sigil.url;
+
+        img.onload = function() {
+          ctx.save();
+          ctx.translate(task.posX, task.posY);
+
+          const totalRotation = task.sigil.isCenter ? 0 : (task.baseAngleRad + (task.sigil.rotation * Math.PI / 180) + (Math.PI / 2));
+          ctx.rotate(totalRotation);
+
+          const halfBox = sigilBaseSize / 2;
+
+          ctx.translate(0, -halfBox);
+          ctx.scale(1, task.sigil.scaleY);
+          ctx.translate(0, halfBox);
+          ctx.scale(task.sigil.flipX, task.sigil.flipY);
+
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = sigilBaseSize;
+          tempCanvas.height = sigilBaseSize;
+          const tCtx = tempCanvas.getContext('2d');
+
+          tCtx.drawImage(img, 0, 0, sigilBaseSize, sigilBaseSize);
+          tCtx.globalCompositeOperation = 'source-in';
+          tCtx.fillStyle = sigilColor;
+          tCtx.fillRect(0, 0, sigilBaseSize, sigilBaseSize);
+
+          ctx.drawImage(tempCanvas, -halfBox, -halfBox, sigilBaseSize, sigilBaseSize);
+          ctx.restore();
+
+          loadedCount++;
+          if (loadedCount === sigilTasks.length) {
+            exibirModalCanvas(canvas);
+          }
+        };
+
+        img.onerror = function() {
+          loadedCount++;
+          if (loadedCount === sigilTasks.length) {
+            exibirModalCanvas(canvas);
+          }
+        };
+      });
+    }
+
+    function exibirModalCanvas(canvas) {
+      const dataURL = canvas.toDataURL('image/png');
+      const modal = document.getElementById('downloadModal');
+      const img = document.getElementById('downloadModalImg');
+      img.src = dataURL;
+      modal.classList.add('active');
+    }
+
+    function fecharModalDownload() {
+      document.getElementById('downloadModal').classList.remove('active');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
