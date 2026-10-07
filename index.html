@@ -33,23 +33,23 @@
     .viewport {
       position: relative;
       width: 100%;
-      max-width: 1000px;
-      height: 680px;
+      max-width: 800px;
+      height: 60vh;
+      min-height: 420px;
       background: #08080e;
       border: 1px solid #1f1f2e;
       border-radius: 12px;
       margin: 10px 0;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .matrix-scaler {
-      position: absolute;
-      width: 1000px;
-      height: 680px;
-      top: 50%;
-      left: 50%;
-      margin-top: -340px;
-      margin-left: -500px;
+      position: relative;
+      width: 800px;
+      height: 800px;
       transform-origin: center center;
       transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     }
@@ -58,28 +58,18 @@
       position: absolute;
       width: 100%;
       height: 100%;
-    }
-
-    .bridges-layer {
-      position: absolute;
-      width: 100%;
-      height: 100%;
       top: 0;
       left: 0;
-      pointer-events: none;
     }
 
     .ritual-circle {
       position: absolute;
-      width: 150px;
-      height: 150px;
       border: 2px solid var(--circle-color);
       border-radius: 50%;
       box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
       cursor: pointer;
-      margin-left: -75px;
-      margin-top: -75px;
-      transition: border-color 0.2s, box-shadow 0.2s, top 0.4s ease, left 0.4s ease;
+      transform: translate(-50%, -50%);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .ritual-circle.active-circle {
@@ -90,12 +80,12 @@
 
     .sigil-wrapper {
       position: absolute;
-      width: 22px; /* Reduzido o tamanho da caixa do elemento */
-      height: 22px;
+      width: 32px;
+      height: 32px;
       top: 50%;
       left: 50%;
-      margin-top: -11px;
-      margin-left: -11px;
+      margin-top: -16px;
+      margin-left: -16px;
       cursor: pointer;
     }
 
@@ -108,7 +98,7 @@
     .sigil-scaler {
       width: 100%;
       height: 100%;
-      transform-origin: top center;
+      transform-origin: center center;
     }
 
     .sigil-flipper {
@@ -135,7 +125,7 @@
       border-radius: 8px;
       padding: 12px;
       width: 100%;
-      max-width: 1000px;
+      max-width: 800px;
       margin-bottom: 10px;
     }
 
@@ -289,7 +279,7 @@
       position: fixed;
       top: 0; left: 0;
       width: 100vw; height: 100vh;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.92);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -316,6 +306,7 @@
       box-shadow: 0 0 25px rgba(0,0,0,0.9);
       user-select: auto;
       -webkit-user-select: auto;
+      object-fit: contain;
     }
 
     .modal-close-btn {
@@ -336,17 +327,16 @@
 
   <div class="viewport" id="viewport" onclick="deselecionarElemento(event)">
     <div class="matrix-scaler" id="matrixScaler">
-      <svg class="bridges-layer" id="bridgesSVG"></svg>
       <div class="matrix-container" id="matrixContainer"></div>
     </div>
   </div>
 
   <div class="panel">
-    <h2>Estrutura de Círculos</h2>
+    <h2>Estrutura de Círculos Concêntricos</h2>
     <div class="circle-manager-bar" id="circleManagerBar"></div>
     <div class="row">
-      <button class="btn btn-add" onclick="adicionarNovoCirculo()">+ Adicionar Círculo</button>
-      <button class="btn btn-danger" id="btnRemoveCircle" onclick="removerCirculoAtivo()">Remover Círculo Ativo</button>
+      <button class="btn btn-add" onclick="adicionarNovoCirculo()">+ Adicionar Camada</button>
+      <button class="btn btn-danger" id="btnRemoveCircle" onclick="removerCirculoAtivo()">Remover Ativo</button>
     </div>
   </div>
 
@@ -355,16 +345,14 @@
     <div class="row">
       <label for="circleColorPicker">Cor dos Círculos:</label>
       <input type="color" id="circleColorPicker" value="#d4af37">
-    </div>
-    <div class="row">
-      <label for="sigilColorPicker">Cor dos Sigilos:</label>
+      <label for="sigilColorPicker" style="text-align: right;">Cor dos Sigilos:</label>
       <input type="color" id="sigilColorPicker" value="#d4af37">
     </div>
   </div>
 
   <div class="panel">
-    <h2>SIGILOS RITUALÍSTICOS (PNG 500x500)</h2>
-    <div class="category-tabs">
+    <h2 id="sectionTitleSigils">SIGILOS RITUALÍSTICOS (PNG 500x500)</h2>
+    <div class="category-tabs" id="categoryTabsContainer">
       <button class="tab-btn active" id="tab-sigilos" onclick="switchCategory('sigilos')">Sigilos</button>
       <button class="tab-btn" id="tab-bases" onclick="switchCategory('bases')">Bases</button>
       <button class="tab-btn" id="tab-rituais" onclick="switchCategory('rituais')">Rituais</button>
@@ -375,48 +363,41 @@
     <hr style="border-color: #2a2a3a; margin: 10px 0;">
     <label for="uploadSigil" id="uploadLabel">Enviar Elemento Personalizado para a Aba "Sigilos" (PNG):</label>
     <input type="file" id="uploadSigil" accept="image/png" style="margin-top: 5px; width: 100%; font-size: 0.8rem;">
-    <div class="row" style="margin-top: 8px;">
-      <button class="btn" id="btnCenterToggle" onclick="toggleCentral()">Colocar no Centro</button>
-    </div>
   </div>
 
   <div class="panel">
-    <h2>Ajustes Individuais e Globais do Círculo Ativo</h2>
+    <h2>Ajustes do Sigilo / Círculo Ativo</h2>
     
-    <strong style="font-size: 0.8rem; color: #8cc2ff; display: block; margin-bottom: 6px;">Sigilo Selecionado:</strong>
-    <div class="row">
-      <label>Esticar Altura (Individual):</label>
-      <input type="range" id="scaleYSlider" min="0.5" max="3.0" step="0.1" value="1">
+    <div class="row" id="rotationControlsRow">
+      <label>Rotação Individual:</label>
+      <button class="btn" id="btnRotLeft" onclick="girarSelecionado(-15)">⟲ Esquerda</button>
+      <button class="btn" id="btnRotRight" onclick="girarSelecionado(15)">⟳ Direita</button>
     </div>
     <div class="row">
-      <label>Rotação (Individual):</label>
-      <button class="btn" id="btnRotLeft">⟲ Gira Esquerda</button>
-      <button class="btn" id="btnRotRight">⟳ Gira Direita</button>
-    </div>
-    <div class="row">
+      <label>Espelhamento:</label>
       <button class="btn" id="btnFlipH" onclick="inverterHorizontal()">Inverter Horiz. (↔)</button>
       <button class="btn" id="btnFlipV" onclick="inverterVertical()">Inverter Vert. (↕)</button>
+    </div>
+    <div class="row">
       <button class="btn btn-danger" id="btnRemverSigilo" onclick="removerSigilo()">Remover Este Sigilo</button>
     </div>
 
-    <hr style="border-color: #2a2a3a; margin: 12px 0;">
-
-    <strong style="font-size: 0.8rem; color: #ffd700; display: block; margin-bottom: 6px;">Todos os Sigilos do Círculo Ativo:</strong>
-    <div class="row">
-      <label>Esticar Todos (Círculo Ativo):</label>
-      <input type="range" id="scaleAllSlider" min="0.5" max="3.0" step="0.1" value="1" oninput="esticarTodosDoCirculo(this.value)">
-    </div>
-    <div class="row">
-      <label>Girar Todos (Círculo Ativo):</label>
-      <button class="btn btn-action" onclick="girarTodosDoCirculo(-15)">⟲ Girar Todos (-15°)</button>
-      <button class="btn btn-action" onclick="girarTodosDoCirculo(15)">⟳ Girar Todos (+15°)</button>
+    <div id="ringGlobalControls">
+      <hr style="border-color: #2a2a3a; margin: 10px 0;">
+      <div class="row">
+        <label>Ações em Massa (Círculo Ativo):</label>
+        <button class="btn btn-action" onclick="inverterTodosHorizontal()">Todos ↔</button>
+        <button class="btn btn-action" onclick="inverterTodosVertical()">Todos ↕</button>
+        <button class="btn btn-action" onclick="girarTodosDoCirculo(-15)">Girar -15°</button>
+        <button class="btn btn-action" onclick="girarTodosDoCirculo(15)">Girar +15°</button>
+      </div>
     </div>
 
-    <div class="row" style="margin-top: 12px;">
+    <div class="row" style="margin-top: 8px;">
       <button class="btn btn-danger" onclick="limparCirculoAtivo()">Limpar Círculo Ativo</button>
     </div>
 
-    <div class="row" style="margin-top: 10px;">
+    <div class="row" style="margin-top: 8px;">
       <button class="btn btn-success" onclick="baixarMatrizPNG()">💾 Gerar Imagem para Salvar (PNG)</button>
     </div>
   </div>
@@ -469,14 +450,12 @@
       ]
     };
 
-    var circles = [{ id: 1, sigilos: [], selectedIndex: -1 }];
+    var circles = [{ id: 1, centerSigil: null, sigilos: [], selectedIndex: -1, selectedIsCenter: false }];
     var activeCircleIndex = 0;
     var currentCategory = 'sigilos';
-    var addAsCenterNext = false;
-    var rotationTimer = null;
 
-    var CIRCLE_RADIUS = 75;
-    var INNER_SIGIL_RADIUS = 54;
+    var BASE_CIRCLE_RADIUS = 90; 
+    var CIRCLE_STEP = 65;        
 
     function getCustomPresets(category) {
       try {
@@ -503,6 +482,25 @@
     function init() {
       renderPresets();
       renderAll();
+
+      document.getElementById('circleColorPicker').addEventListener('input', function(e) {
+        document.documentElement.style.setProperty('--circle-color', e.target.value);
+      });
+      document.getElementById('sigilColorPicker').addEventListener('input', function(e) {
+        document.documentElement.style.setProperty('--sigil-color', e.target.value);
+      });
+
+      document.getElementById('uploadSigil').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          saveCustomPreset(currentCategory, evt.target.result);
+          tratarSelecaoOuAdicao(evt.target.result, currentCategory);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
     }
 
     function renderPresets() {
@@ -517,7 +515,7 @@
         btn.className = 'preset-btn';
         btn.innerHTML = '<img src="' + item.url + '">';
         btn.onclick = function() {
-          adicionarOuSubstituirElemento(item.url, currentCategory);
+          tratarSelecaoOuAdicao(item.url, currentCategory);
         };
         presetListEl.appendChild(btn);
       });
@@ -538,7 +536,7 @@
         btn.appendChild(delBtn);
 
         btn.onclick = function() {
-          adicionarOuSubstituirElemento(item.url, currentCategory);
+          tratarSelecaoOuAdicao(item.url, currentCategory);
         };
         presetListEl.appendChild(btn);
       });
@@ -557,52 +555,171 @@
       renderPresets();
     }
 
-    function getZoomAndOrbit(N) {
-      if (N === 1) return { orbit: 0, scale: 2.1 };
-      if (N === 2) return { orbit: CIRCLE_RADIUS, scale: 1.6 };
-
-      const orbit = CIRCLE_RADIUS / Math.sin(Math.PI / N);
-      const maxRadius = orbit + CIRCLE_RADIUS;
-      const scale = Math.min(2.0, 280 / maxRadius);
-
-      return { orbit: orbit, scale: scale };
+    function adicionarNovoCirculo() {
+      circles.push({ id: circles.length + 1, centerSigil: null, sigilos: [], selectedIndex: -1, selectedIsCenter: false });
+      activeCircleIndex = circles.length - 1;
+      renderAll();
     }
 
-    function getCirclePositions() {
-      const cx = 500;
-      const cy = 340;
-      const N = circles.length;
-      const config = getZoomAndOrbit(N);
-      const orbit = config.orbit;
-      const positions = [];
-
-      if (N === 1) {
-        positions.push({ x: cx, y: cy });
-      } else if (N === 2) {
-        positions.push({ x: cx - CIRCLE_RADIUS, y: cy });
-        positions.push({ x: cx + CIRCLE_RADIUS, y: cy });
-      } else {
-        for (let i = 0; i < N; i++) {
-          const angle = (i * 2 * Math.PI / N) - (Math.PI / 2);
-          positions.push({
-            x: cx + orbit * Math.cos(angle),
-            y: cy + orbit * Math.sin(angle)
-          });
-        }
+    function removerCirculoAtivo() {
+      if (circles.length <= 1) return;
+      circles.splice(activeCircleIndex, 1);
+      if (activeCircleIndex >= circles.length) {
+        activeCircleIndex = circles.length - 1;
       }
-      return positions;
+      renderAll();
+    }
+
+    function tratarSelecaoOuAdicao(url, cat) {
+      const c = circles[activeCircleIndex];
+      const hasSelection = (c.selectedIsCenter && c.centerSigil) || (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length);
+
+      if (hasSelection) {
+        if (c.selectedIsCenter) {
+          c.centerSigil.url = url;
+          c.centerSigil.category = cat;
+        } else {
+          c.sigilos[c.selectedIndex].url = url;
+          c.sigilos[c.selectedIndex].category = cat;
+        }
+      } else {
+        adicionarOuSubstituirElemento(url, cat);
+      }
+      renderAll();
+    }
+
+    function adicionarOuSubstituirElemento(url, cat) {
+      const currentCircle = circles[activeCircleIndex];
+
+      if (activeCircleIndex === 0) {
+        currentCircle.centerSigil = {
+          url: url,
+          category: cat,
+          rotation: 0,
+          flipH: 1,
+          flipV: 1
+        };
+        currentCircle.selectedIndex = -1;
+        currentCircle.selectedIsCenter = true;
+      } else {
+        currentCircle.sigilos.push({
+          url: url,
+          category: cat,
+          rotation: 0,
+          flipH: 1,
+          flipV: 1
+        });
+        currentCircle.selectedIndex = currentCircle.sigilos.length - 1;
+        currentCircle.selectedIsCenter = false;
+      }
+    }
+
+    function deselecionarElemento(e) {
+      if (e.target.id === 'viewport' || e.target.id === 'matrixContainer') {
+        circles[activeCircleIndex].selectedIndex = -1;
+        circles[activeCircleIndex].selectedIsCenter = false;
+        renderAll();
+      }
+    }
+
+    function removerSigilo() {
+      const c = circles[activeCircleIndex];
+      if (c.selectedIsCenter && c.centerSigil) {
+        c.centerSigil = null;
+        c.selectedIsCenter = false;
+        renderAll();
+      } else if (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length) {
+        c.sigilos.splice(c.selectedIndex, 1);
+        c.selectedIndex = -1;
+        renderAll();
+      }
+    }
+
+    function limparCirculoAtivo() {
+      circles[activeCircleIndex].centerSigil = null;
+      circles[activeCircleIndex].sigilos = [];
+      circles[activeCircleIndex].selectedIndex = -1;
+      circles[activeCircleIndex].selectedIsCenter = false;
+      renderAll();
+    }
+
+    function girarSelecionado(deg) {
+      const c = circles[activeCircleIndex];
+      if (c.selectedIsCenter && c.centerSigil) {
+        if (activeCircleIndex === 0) return;
+        c.centerSigil.rotation = (c.centerSigil.rotation + deg) % 360;
+        renderAll();
+      } else if (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length) {
+        c.sigilos[c.selectedIndex].rotation = (c.sigilos[c.selectedIndex].rotation + deg) % 360;
+        renderAll();
+      }
+    }
+
+    function inverterHorizontal() {
+      const c = circles[activeCircleIndex];
+      if (c.selectedIsCenter && c.centerSigil) {
+        c.centerSigil.flipH *= -1;
+        renderAll();
+      } else if (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length) {
+        c.sigilos[c.selectedIndex].flipH *= -1;
+        renderAll();
+      }
+    }
+
+    function inverterVertical() {
+      const c = circles[activeCircleIndex];
+      if (c.selectedIsCenter && c.centerSigil) {
+        c.centerSigil.flipV *= -1;
+        renderAll();
+      } else if (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length) {
+        c.sigilos[c.selectedIndex].flipV *= -1;
+        renderAll();
+      }
+    }
+
+    function inverterTodosHorizontal() {
+      const c = circles[activeCircleIndex];
+      c.sigilos.forEach(function(s) {
+        s.flipH *= -1;
+      });
+      if (c.centerSigil) c.centerSigil.flipH *= -1;
+      renderAll();
+    }
+
+    function inverterTodosVertical() {
+      const c = circles[activeCircleIndex];
+      c.sigilos.forEach(function(s) {
+        s.flipV *= -1;
+      });
+      if (c.centerSigil) c.centerSigil.flipV *= -1;
+      renderAll();
+    }
+
+    function girarTodosDoCirculo(deg) {
+      const c = circles[activeCircleIndex];
+      c.sigilos.forEach(function(s) {
+        s.rotation = (s.rotation + deg) % 360;
+      });
+      if (c.centerSigil && activeCircleIndex > 0) {
+        c.centerSigil.rotation = (c.centerSigil.rotation + deg) % 360;
+      }
+      renderAll();
+    }
+
+    function getCircleRadius(index) {
+      return BASE_CIRCLE_RADIUS + (index * CIRCLE_STEP);
     }
 
     function renderAll() {
       renderCircleManager();
       
       const N = circles.length;
-      const config = getZoomAndOrbit(N);
-      document.getElementById('matrixScaler').style.transform = 'scale(' + config.scale + ')';
+      let maxRadius = getCircleRadius(N - 1) + 60;
+      
+      let scale = Math.min(0.65, 360 / maxRadius);
+      document.getElementById('matrixScaler').style.transform = 'scale(' + scale + ')';
 
-      const positions = getCirclePositions();
-      renderBridges(positions);
-      renderCirclesDOM(positions);
+      renderCirclesDOM();
       atualizarControlesGUI();
     }
 
@@ -624,412 +741,270 @@
       document.getElementById('btnRemoveCircle').disabled = (circles.length <= 1);
     }
 
-    function renderBridges(positions) {
-      document.getElementById('bridgesSVG').innerHTML = '';
-    }
-
-    function renderCirclesDOM(positions) {
+    function renderCirclesDOM() {
       const container = document.getElementById('matrixContainer');
       container.innerHTML = '';
 
+      const cx = 400;
+      const cy = 400;
+
       circles.forEach(function(c, circleIdx) {
-        const pos = positions[circleIdx];
+        const radius = getCircleRadius(circleIdx);
+
         const circleDiv = document.createElement('div');
         circleDiv.className = 'ritual-circle ' + (circleIdx === activeCircleIndex ? 'active-circle' : '');
-        circleDiv.style.left = pos.x + 'px';
-        circleDiv.style.top = pos.y + 'px';
+        circleDiv.style.width = (radius * 2) + 'px';
+        circleDiv.style.height = (radius * 2) + 'px';
+        circleDiv.style.left = cx + 'px';
+        circleDiv.style.top = cy + 'px';
 
         circleDiv.onclick = function(e) {
           e.stopPropagation();
           activeCircleIndex = circleIdx;
           renderAll();
         };
+        container.appendChild(circleDiv);
 
-        const ringSigils = c.sigilos.filter(function(s) { return !s.isCenter; });
-        const totalRing = ringSigils.length;
-        let ringCounter = 0;
-
-        c.sigilos.forEach(function(sigil, sigilIdx) {
+        if (circleIdx === 0 && c.centerSigil) {
           const wrapper = document.createElement('div');
-          const isSel = (circleIdx === activeCircleIndex && sigilIdx === c.selectedIndex);
+          const isSel = (circleIdx === activeCircleIndex && c.selectedIsCenter);
           wrapper.className = 'sigil-wrapper ' + (isSel ? 'selected' : '');
-
-          let posX = 0;
-          let posY = 0;
-          let baseAngleDeg = 0;
-
-          if (sigil.isCenter) {
-            posX = 0; posY = 0; baseAngleDeg = 0;
-          } else {
-            const angleRad = (ringCounter / totalRing) * (2 * Math.PI) - (Math.PI / 2);
-            posX = Math.round(INNER_SIGIL_RADIUS * Math.cos(angleRad));
-            posY = Math.round(INNER_SIGIL_RADIUS * Math.sin(angleRad));
-            baseAngleDeg = (angleRad * (180 / Math.PI)) + 90;
-            ringCounter++;
-          }
-
-          const totalRotation = sigil.isCenter ? 0 : (baseAngleDeg + sigil.rotation);
-          wrapper.style.transform = 'translate(' + posX + 'px, ' + posY + 'px) rotate(' + totalRotation + 'deg)';
+          wrapper.style.left = cx + 'px';
+          wrapper.style.top = cy + 'px';
+          let baseSize = 86; 
+          wrapper.style.width = baseSize + 'px';
+          wrapper.style.height = baseSize + 'px';
+          wrapper.style.marginLeft = (-baseSize / 2) + 'px';
+          wrapper.style.marginTop = (-baseSize / 2) + 'px';
 
           wrapper.onclick = function(e) {
             e.stopPropagation();
             activeCircleIndex = circleIdx;
-            c.selectedIndex = sigilIdx;
+            c.selectedIsCenter = true;
+            c.selectedIndex = -1;
             renderAll();
           };
 
-          const scaler = document.createElement('div');
-          scaler.className = 'sigil-scaler';
-          scaler.style.transform = 'scaleY(' + sigil.scaleY + ')';
-
           const flipper = document.createElement('div');
           flipper.className = 'sigil-flipper';
-          flipper.style.transform = 'scale(' + sigil.flipX + ', ' + sigil.flipY + ')';
+          flipper.style.transform = 'rotate(' + c.centerSigil.rotation + 'deg) scale(' + c.centerSigil.flipH + ', ' + c.centerSigil.flipV + ')';
 
-          const elem = document.createElement('div');
-          elem.className = 'sigil-element';
-          elem.style.webkitMaskImage = 'url("' + sigil.url + '")';
-          elem.style.maskImage = 'url("' + sigil.url + '")';
+          const el = document.createElement('div');
+          el.className = 'sigil-element';
+          el.style.webkitMaskImage = 'url(' + c.centerSigil.url + ')';
+          el.style.maskImage = 'url(' + c.centerSigil.url + ')';
 
-          flipper.appendChild(elem);
-          scaler.appendChild(flipper);
-          wrapper.appendChild(scaler);
-          circleDiv.appendChild(wrapper);
-        });
-
-        container.appendChild(circleDiv);
-      });
-    }
-
-    function deselecionarElemento(e) {
-      if (e.target.id === 'viewport' || e.target.id === 'matrixContainer') {
-        const cur = circles[activeCircleIndex];
-        if (cur) {
-          cur.selectedIndex = -1;
-          renderAll();
-        }
-      }
-    }
-
-    function adicionarNovoCirculo() {
-      circles.push({
-        id: Date.now(),
-        sigilos: [],
-        selectedIndex: -1
-      });
-      activeCircleIndex = circles.length - 1;
-      renderAll();
-    }
-
-    function removerCirculoAtivo() {
-      if (circles.length > 1) {
-        circles.splice(activeCircleIndex, 1);
-        activeCircleIndex = Math.max(0, activeCircleIndex - 1);
-        renderAll();
-      }
-    }
-
-    function limparCirculoAtivo() {
-      circles[activeCircleIndex].sigilos = [];
-      circles[activeCircleIndex].selectedIndex = -1;
-      renderAll();
-    }
-
-    function toggleCentral() {
-      addAsCenterNext = !addAsCenterNext;
-      const btn = document.getElementById('btnCenterToggle');
-      btn.style.background = addAsCenterNext ? '#d4af37' : '#333345';
-      btn.style.color = addAsCenterNext ? '#000' : '#fff';
-    }
-
-    function adicionarOuSubstituirElemento(url, category) {
-      if (!category) category = 'sigilos';
-      const currentCircle = circles[activeCircleIndex];
-      const isBase = (category === 'bases');
-
-      // SE JÁ HOUVER UM ELEMENTO SELECIONADO -> SUBSTITUI A APARÊNCIA
-      if (currentCircle.selectedIndex >= 0 && !isBase) {
-        currentCircle.sigilos[currentCircle.selectedIndex].url = url;
-        renderAll();
-        return;
-      }
-
-      // CASO NENHUM ESTEJA SELECIONADO -> ADICIONA NORMALMENTE
-      if (isBase) {
-        const existingBaseIdx = currentCircle.sigilos.findIndex(function(s) { return s.isBase; });
-        if (existingBaseIdx !== -1) {
-          currentCircle.sigilos.splice(existingBaseIdx, 1);
+          flipper.appendChild(el);
+          wrapper.appendChild(flipper);
+          container.appendChild(wrapper);
         }
 
-        currentCircle.sigilos.push({
-          url: url, scaleY: 1, rotation: 0, flipX: 1, flipY: 1, isCenter: true, isBase: true
-        });
-      } else {
-        if (addAsCenterNext) {
-          const idxCentral = currentCircle.sigilos.findIndex(function(s) { return s.isCenter && !s.isBase; });
-          if (idxCentral !== -1) {
-            currentCircle.sigilos.splice(idxCentral, 1);
+        if (circleIdx > 0) {
+          const ringSigils = c.sigilos;
+          const totalRing = ringSigils.length;
+          if (totalRing > 0) {
+            const prevRadius = getCircleRadius(circleIdx - 1);
+            const ringRadius = (prevRadius + radius) / 2;
+
+            ringSigils.forEach(function(sigil, rIdx) {
+              const sigilIdx = rIdx;
+              const angle = (rIdx * 2 * Math.PI / totalRing) - (Math.PI / 2);
+              const posX = cx + ringRadius * Math.cos(angle);
+              const posY = cy + ringRadius * Math.sin(angle);
+              const tangentDeg = (angle * 180 / Math.PI) + 90;
+
+              const wrapper = document.createElement('div');
+              const isSel = (circleIdx === activeCircleIndex && !c.selectedIsCenter && sigilIdx === c.selectedIndex);
+              wrapper.className = 'sigil-wrapper ' + (isSel ? 'selected' : '');
+              wrapper.style.left = posX + 'px';
+              wrapper.style.top = posY + 'px';
+
+              wrapper.onclick = function(e) {
+                e.stopPropagation();
+                activeCircleIndex = circleIdx;
+                
+                circles.forEach((circ, idx) => {
+                  if (idx === circleIdx) {
+                    circ.selectedIndex = sigilIdx;
+                    circ.selectedIsCenter = false;
+                  } else {
+                    circ.selectedIndex = -1;
+                    circ.selectedIsCenter = false;
+                  }
+                });
+
+                renderAll();
+              };
+
+              const flipper = document.createElement('div');
+              flipper.className = 'sigil-flipper';
+              flipper.style.transform = 'rotate(' + (tangentDeg + sigil.rotation) + 'deg) scale(' + c.sigilos[rIdx].flipH + ', ' + c.sigilos[rIdx].flipV + ')';
+
+              const el = document.createElement('div');
+              el.className = 'sigil-element';
+              el.style.webkitMaskImage = 'url(' + sigil.url + ')';
+              el.style.maskImage = 'url(' + sigil.url + ')';
+
+              flipper.appendChild(el);
+              wrapper.appendChild(flipper);
+              container.appendChild(wrapper);
+            });
           }
         }
-
-        currentCircle.sigilos.push({
-          url: url, scaleY: 1, rotation: 0, flipX: 1, flipY: 1, isCenter: addAsCenterNext, isBase: false
-        });
-
-        if (addAsCenterNext) toggleCentral();
-      }
-
-      currentCircle.selectedIndex = currentCircle.sigilos.length - 1;
-      renderAll();
-    }
-
-    document.getElementById('uploadSigil').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const dataUrl = evt.target.result;
-          saveCustomPreset(currentCategory, dataUrl);
-          adicionarOuSubstituirElemento(dataUrl, currentCategory);
-          e.target.value = '';
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    document.getElementById('scaleYSlider').addEventListener('input', function(e) {
-      const cur = circles[activeCircleIndex];
-      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
-        cur.sigilos[cur.selectedIndex].scaleY = parseFloat(e.target.value);
-        renderAll();
-      }
-    });
-
-    function esticarTodosDoCirculo(val) {
-      const cur = circles[activeCircleIndex];
-      if (cur) {
-        cur.sigilos.forEach(function(s) {
-          if (!s.isBase) s.scaleY = parseFloat(val);
-        });
-        renderAll();
-      }
-    }
-
-    function girarTodosDoCirculo(delta) {
-      const cur = circles[activeCircleIndex];
-      if (cur) {
-        cur.sigilos.forEach(function(s) {
-          if (!s.isCenter) {
-            s.rotation = (s.rotation + delta) % 360;
-          }
-        });
-        renderAll();
-      }
-    }
-
-    function alterarRotacao(delta) {
-      const cur = circles[activeCircleIndex];
-      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isCenter) {
-        cur.sigilos[cur.selectedIndex].rotation = (cur.sigilos[cur.selectedIndex].rotation + delta) % 360;
-        renderAll();
-      }
-    }
-
-    function vincularBotaoRotacao(btnId, delta) {
-      const btn = document.getElementById(btnId);
-      function start() {
-        alterarRotacao(delta);
-        rotationTimer = setInterval(function() { alterarRotacao(delta); }, 60);
-      }
-      function stop() {
-        if (rotationTimer) clearInterval(rotationTimer);
-      }
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', stop);
-      btn.addEventListener('mouseleave', stop);
-      btn.addEventListener('touchstart', function(e) { e.preventDefault(); start(); });
-      btn.addEventListener('touchend', stop);
-    }
-
-    vincularBotaoRotacao('btnRotLeft', -5);
-    vincularBotaoRotacao('btnRotRight', 5);
-
-    function inverterHorizontal() {
-      const cur = circles[activeCircleIndex];
-      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
-        cur.sigilos[cur.selectedIndex].flipX *= -1;
-        renderAll();
-      }
-    }
-
-    function inverterVertical() {
-      const cur = circles[activeCircleIndex];
-      if (cur && cur.selectedIndex >= 0 && !cur.sigilos[cur.selectedIndex].isBase) {
-        cur.sigilos[cur.selectedIndex].flipY *= -1;
-        renderAll();
-      }
-    }
-
-    function removerSigilo() {
-      const cur = circles[activeCircleIndex];
-      if (cur && cur.selectedIndex >= 0) {
-        cur.sigilos.splice(cur.selectedIndex, 1);
-        cur.selectedIndex = cur.sigilos.length - 1;
-        renderAll();
-      }
+      });
     }
 
     function atualizarControlesGUI() {
-      const cur = circles[activeCircleIndex];
-      const selected = (cur && cur.selectedIndex >= 0) ? cur.sigilos[cur.selectedIndex] : null;
-      const isBase = selected ? selected.isBase : false;
+      const c = circles[activeCircleIndex];
+      const hasSelection = (c.selectedIsCenter && c.centerSigil) || (c.selectedIndex >= 0 && c.selectedIndex < c.sigilos.length);
 
-      document.getElementById('scaleYSlider').disabled = !selected || isBase;
-      document.getElementById('btnRotLeft').disabled = !selected || isBase;
-      document.getElementById('btnRotRight').disabled = !selected || isBase;
-      document.getElementById('btnFlipH').disabled = !selected || isBase;
-      document.getElementById('btnFlipV').disabled = !selected || isBase;
-      document.getElementById('btnRemverSigilo').disabled = !selected;
+      document.getElementById('btnRotLeft').disabled = !hasSelection || activeCircleIndex === 0;
+      document.getElementById('btnRotRight').disabled = !hasSelection || activeCircleIndex === 0;
+      document.getElementById('btnFlipH').disabled = !hasSelection;
+      document.getElementById('btnFlipV').disabled = !hasSelection;
+      document.getElementById('btnRemverSigilo').disabled = !hasSelection;
 
-      if (selected) {
-        document.getElementById('scaleYSlider').value = selected.scaleY;
+      const globalControls = document.getElementById('ringGlobalControls');
+      if (activeCircleIndex === 0) {
+        globalControls.style.display = 'none';
+      } else {
+        globalControls.style.display = 'block';
       }
     }
 
-    document.getElementById('circleColorPicker').addEventListener('input', function(e) {
-      document.documentElement.style.setProperty('--circle-color', e.target.value);
-      renderAll();
-    });
-
-    document.getElementById('sigilColorPicker').addEventListener('input', function(e) {
-      document.documentElement.style.setProperty('--sigil-color', e.target.value);
-      renderAll();
-    });
-
-    function baixarMatrizPNG() {
-      const positions = getCirclePositions();
-      
-      const S = 3.0; 
-      const rCircle = CIRCLE_RADIUS * S;
-      const rInnerSigil = INNER_SIGIL_RADIUS * S;
-      const sigilBaseSize = 22 * S; // Reduzido o tamanho base no gerador de imagem final
-      const padding = 50;
-
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      positions.forEach(function(p) {
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      });
-
-      const width = Math.ceil((maxX - minX) * S + 2 * rCircle + 2 * padding);
-      const height = Math.ceil((maxY - minY) * S + 2 * rCircle + 2 * padding);
-
+    async function baixarMatrizPNG() {
       const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = 1600;
+      canvas.height = 1600;
       const ctx = canvas.getContext('2d');
 
-      const circleColor = getComputedStyle(document.documentElement).getPropertyValue('--circle-color').trim();
-      const sigilColor = getComputedStyle(document.documentElement).getPropertyValue('--sigil-color').trim();
+      ctx.fillStyle = '#08080e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const posMap = positions.map(function(p) {
-        return {
-          x: (p.x - minX) * S + rCircle + padding,
-          y: (p.y - minY) * S + rCircle + padding
-        };
-      });
+      const circleColor = getComputedStyle(document.documentElement).getPropertyValue('--circle-color').trim() || '#d4af37';
+      const sigilColor = getComputedStyle(document.documentElement).getPropertyValue('--sigil-color').trim() || '#d4af37';
 
-      posMap.forEach(function(p) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rCircle, 0, Math.PI * 2);
-        ctx.strokeStyle = circleColor;
-        ctx.lineWidth = 3 * S;
-        ctx.stroke();
-      });
-
-      const sigilTasks = [];
+      const cx = 800;
+      const cy = 800;
+      const scaleFactor = 2; 
 
       circles.forEach(function(c, circleIdx) {
-        const cPos = posMap[circleIdx];
-        const ringSigils = c.sigilos.filter(function(s) { return !s.isCenter; });
-        const totalRing = ringSigils.length;
-        let ringCounter = 0;
-
-        c.sigilos.forEach(function(sigil) {
-          let posX = cPos.x;
-          let posY = cPos.y;
-          let baseAngleRad = 0;
-
-          if (!sigil.isCenter) {
-            baseAngleRad = (ringCounter / totalRing) * (2 * Math.PI) - (Math.PI / 2);
-            posX = cPos.x + Math.round(rInnerSigil * Math.cos(baseAngleRad));
-            posY = cPos.y + Math.round(rInnerSigil * Math.sin(baseAngleRad));
-            ringCounter++;
-          }
-
-          sigilTasks.push({
-            sigil: sigil,
-            posX: posX,
-            posY: posY,
-            baseAngleRad: baseAngleRad
-          });
-        });
+        const radius = getCircleRadius(circleIdx) * scaleFactor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = circleColor;
+        ctx.lineWidth = 4 * scaleFactor;
+        ctx.shadowColor = circleColor;
+        ctx.shadowBlur = 15 * scaleFactor;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       });
 
-      if (sigilTasks.length === 0) {
+      const allTasks = [];
+      circles.forEach(function(c, circleIdx) {
+        const radius = getCircleRadius(circleIdx) * scaleFactor;
+
+        if (circleIdx === 0 && c.centerSigil) {
+          allTasks.push({ 
+            url: c.centerSigil.url, 
+            x: cx, 
+            y: cy, 
+            rotation: c.centerSigil.rotation, 
+            flipH: c.centerSigil.flipH, 
+            flipV: c.centerSigil.flipV, 
+            // AJUSTE: Reduzido de 86 para 70 para dar um respiro elegante no centro
+            drawSize: 70 * 2 * scaleFactor 
+          });
+        }
+
+        if (circleIdx > 0) {
+          const ringSigils = c.sigilos;
+          const totalRing = ringSigils.length;
+          if (totalRing > 0) {
+            const prevRadius = getCircleRadius(circleIdx - 1) * scaleFactor;
+            const ringRadius = (prevRadius + radius) / 2;
+
+            ringSigils.forEach(function(sigil, rIdx) {
+              const angle = (rIdx * 2 * Math.PI / totalRing) - (Math.PI / 2);
+              const posX = cx + ringRadius * Math.cos(angle);
+              const posY = cy + ringRadius * Math.sin(angle);
+              const tangentDeg = (angle * 180 / Math.PI) + 90;
+
+              allTasks.push({
+                url: sigil.url,
+                x: posX,
+                y: posY,
+                rotation: tangentDeg + sigil.rotation,
+                flipH: sigil.flipH,
+                flipV: sigil.flipV,
+                // AJUSTE: Reduzido de 32 para 24 para que os sigilos fiquem centralizados e distantes das bordas
+                drawSize: 24 * 2 * scaleFactor 
+              });
+            });
+          }
+        }
+      });
+
+      if (allTasks.length === 0) {
         exibirModalCanvas(canvas);
         return;
       }
 
-      let loadedCount = 0;
+      async function carregarImagemSegura(url) {
+        return new Promise(async (resolve) => {
+          if (url.startsWith('data:')) {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+            return;
+          }
 
-      sigilTasks.forEach(function(task) {
-        const img = new Image();
-        img.crossOrigin = "Anonymous"; // CORREÇÃO DE CORS: Permite exportar a imagem do Canvas usando Imgur
-        img.src = task.sigil.url;
+          try {
+            const response = await fetch(url, { mode: 'cors' });
+            const blob = await response.blob();
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = () => resolve(null);
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(blob);
+          } catch (e) {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+          }
+        });
+      }
 
-        img.onload = function() {
+      for (const task of allTasks) {
+        const img = await carregarImagemSegura(task.url);
+        if (img) {
           ctx.save();
-          ctx.translate(task.posX, task.posY);
-
-          const totalRotation = task.sigil.isCenter ? 0 : (task.baseAngleRad + (task.sigil.rotation * Math.PI / 180) + (Math.PI / 2));
-          ctx.rotate(totalRotation);
-
-          const halfBox = sigilBaseSize / 2;
-
-          ctx.translate(0, -halfBox);
-          ctx.scale(1, task.sigil.scaleY);
-          ctx.translate(0, halfBox);
-          ctx.scale(task.sigil.flipX, task.sigil.flipY);
+          ctx.translate(task.x, task.y);
+          ctx.rotate(task.rotation * Math.PI / 180);
+          ctx.scale(task.flipH, task.flipV);
 
           const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = sigilBaseSize;
-          tempCanvas.height = sigilBaseSize;
+          tempCanvas.width = task.drawSize;
+          tempCanvas.height = task.drawSize;
           const tCtx = tempCanvas.getContext('2d');
 
-          tCtx.drawImage(img, 0, 0, sigilBaseSize, sigilBaseSize);
+          tCtx.drawImage(img, 0, 0, task.drawSize, task.drawSize);
           tCtx.globalCompositeOperation = 'source-in';
           tCtx.fillStyle = sigilColor;
-          tCtx.fillRect(0, 0, sigilBaseSize, sigilBaseSize);
+          tCtx.fillRect(0, 0, task.drawSize, task.drawSize);
 
-          ctx.drawImage(tempCanvas, -halfBox, -halfBox, sigilBaseSize, sigilBaseSize);
+          ctx.drawImage(tempCanvas, -task.drawSize / 2, -task.drawSize / 2, task.drawSize, task.drawSize);
           ctx.restore();
+        }
+      }
 
-          loadedCount++;
-          if (loadedCount === sigilTasks.length) {
-            exibirModalCanvas(canvas);
-          }
-        };
-
-        img.onerror = function() {
-          loadedCount++;
-          if (loadedCount === sigilTasks.length) {
-            exibirModalCanvas(canvas);
-          }
-        };
-      });
+      exibirModalCanvas(canvas);
     }
 
     function exibirModalCanvas(canvas) {
